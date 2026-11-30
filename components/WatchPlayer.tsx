@@ -10,8 +10,6 @@ import {
   ExternalLink,
   Info,
   Server,
-  ShieldAlert,
-  ShieldCheck,
   Tv,
 } from "lucide-react";
 
@@ -22,24 +20,15 @@ export interface VideoServer {
   getUrl: (id: number, imdbId: string | null | undefined, season: number, episode: number) => string;
 }
 
-// Verified, actively responding free embed streaming servers ordered by lowest ad intrusion
+// Verified, actively responding and accessible free embed streaming servers
 export const VIDEO_SERVERS: VideoServer[] = [
   {
-    id: "vidlink",
-    name: "VidLink (Ad-Free)",
-    badge: "No Popups ★",
+    id: "vidsrc-pm",
+    name: "VidSrc Stream (HD)",
+    badge: "Fast CDN",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
-      return `https://vidlink.pro/tv/${mediaId}/${s}/${ep}?primaryColor=f43f5e&secondaryColor=0b0c14&iconColor=fb7185&autoplay=false`;
-    },
-  },
-  {
-    id: "vidsrc-cc",
-    name: "VidSrc CC (Clean)",
-    badge: "Fast HD",
-    getUrl: (id, imdbId, s, ep) => {
-      const mediaId = imdbId || id;
-      return `https://vidsrc.cc/v2/embed/tv/${mediaId}/${s}/${ep}`;
+      return `https://vidsrc.pm/embed/tv/${mediaId}/${s}/${ep}`;
     },
   },
   {
@@ -49,15 +38,6 @@ export const VIDEO_SERVERS: VideoServer[] = [
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
       return `https://multiembed.mov/?video_id=${mediaId}&s=${s}&e=${ep}`;
-    },
-  },
-  {
-    id: "vidsrc-pm",
-    name: "VidSrc Stream (HD)",
-    badge: "Fast CDN",
-    getUrl: (id, imdbId, s, ep) => {
-      const mediaId = imdbId || id;
-      return `https://vidsrc.pm/embed/tv/${mediaId}/${s}/${ep}`;
     },
   },
   {
@@ -75,7 +55,7 @@ export const VIDEO_SERVERS: VideoServer[] = [
     badge: "Active",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
-      return `https://player.autoembed.cc/embed/tv/${mediaId}/${s}/${ep}`;
+      return `https://autoembed.me/tv/imdb/${mediaId}-${s}-${ep}`;
     },
   },
   {
@@ -90,7 +70,7 @@ export const VIDEO_SERVERS: VideoServer[] = [
   {
     id: "smashystream",
     name: "Smashy Player",
-    badge: "Backup 2",
+    badge: "Multi-Source",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
       return `https://player.smashystream.com/tv/${mediaId}/${s}/${ep}`;
@@ -132,7 +112,16 @@ export function WatchPlayer({
   const [selectedSeason, setSelectedSeason] = useState(initialSeason);
   const [selectedEpisode, setSelectedEpisode] = useState(initialEpisode);
   const [serverDropdownOpen, setServerDropdownOpen] = useState(false);
-  const [adShield, setAdShield] = useState(true);
+
+  // Guard top window against rogue redirects/hijacking attempts from third-party embeds
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, []);
 
   // Time bookmark input states
   const [minutesInput, setMinutesInput] = useState("");
@@ -209,9 +198,9 @@ export function WatchPlayer({
 
   return (
     <div className="flex flex-col gap-3.5 sm:gap-4">
-      {/* Top Controls: Server Selector, Ad Shield & Quick Info */}
+      {/* Top Controls: Server Selector & Quick Info */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           {/* Server Selector Dropdown */}
           <div className="relative">
             <button
@@ -261,29 +250,6 @@ export function WatchPlayer({
               </div>
             )}
           </div>
-
-          {/* Ad Shield Toggle Button */}
-          <button
-            type="button"
-            onClick={() => setAdShield((prev) => !prev)}
-            title={
-              adShield
-                ? "Ad Shield is ACTIVE: Popups, click hijackers and redirects are blocked"
-                : "Ad Shield is OFF: Click to re-enable ad and popup blocking"
-            }
-            className={`flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold shadow-sm transition active:scale-95 ${
-              adShield
-                ? "bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25"
-                : "bg-white/[0.08] text-white/50 ring-1 ring-white/10 hover:bg-white/[0.12] hover:text-white"
-            }`}
-          >
-            {adShield ? (
-              <ShieldCheck className="size-3.5 text-emerald-400 shrink-0" />
-            ) : (
-              <ShieldAlert className="size-3.5 text-amber-400 shrink-0" />
-            )}
-            <span>{adShield ? "Ad Shield: ON" : "Ad Shield: OFF"}</span>
-          </button>
         </div>
 
         {/* External Link */}
@@ -298,21 +264,15 @@ export function WatchPlayer({
         </a>
       </div>
 
-      {/* Responsive Video Player Iframe */}
+      {/* Responsive Video Player Iframe (Unsandboxed to allow full stream playback) */}
       <div className="relative aspect-video w-full overflow-hidden rounded-xl sm:rounded-2xl bg-black shadow-2xl ring-1 ring-white/10">
         <iframe
-          key={`${activeServer.id}-s${selectedSeason}-e${selectedEpisode}-${adShield ? "shield-on" : "shield-off"}`}
+          key={`${activeServer.id}-s${selectedSeason}-e${selectedEpisode}`}
           src={playerUrl}
           title={`${title} S${selectedSeason} E${selectedEpisode}`}
           className="h-full w-full border-0"
-          sandbox={
-            adShield
-              ? "allow-scripts allow-same-origin allow-forms allow-presentation"
-              : "allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-popups-to-escape-sandbox"
-          }
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
           allowFullScreen
-          referrerPolicy="origin"
         />
       </div>
 
@@ -346,11 +306,11 @@ export function WatchPlayer({
         </button>
       </div>
 
-      {/* Troubleshooting Tips */}
-      <div className="flex items-start gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-200/90 ring-1 ring-emerald-500/20">
-        <ShieldCheck className="size-3.5 shrink-0 text-emerald-400 mt-0.5" />
+      {/* Streaming & Ad-Free Tips */}
+      <div className="flex items-start gap-2 rounded-xl bg-slate-900/90 px-3.5 py-2.5 text-[11px] text-white/70 ring-1 ring-white/10">
+        <Info className="size-3.5 shrink-0 text-rose-400 mt-0.5" />
         <span>
-          <strong>Ad-Free Protection Active:</strong> Popups, redirects, and click hijackers from the embedded stream are blocked. If a player ever shows a blank screen, try another server from the list or toggle the Ad Shield off.
+          <strong>Ad-Free Streaming Tip:</strong> Embed servers enforce scripts and reject HTML sandboxing to display ads. For a 100% ad- and popup-free experience, use <strong>Brave Browser</strong> or the <strong>uBlock Origin</strong> extension. If a server buffers, switch servers above or tap <strong>Open in Tab</strong>.
         </span>
       </div>
 
