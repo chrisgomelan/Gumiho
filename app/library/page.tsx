@@ -14,8 +14,8 @@ export default function LibraryPage() {
 
   if (!ready) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-white/50">
-        Loading library...
+      <div className="mx-auto max-w-6xl px-4 py-20 text-center text-sm text-white/50">
+        Loading your saved shows...
       </div>
     );
   }
@@ -31,7 +31,7 @@ export default function LibraryPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `gumiho_watchlist_${new Date().toISOString().split("T")[0]}.json`;
+    a.download = `gumiho_saved_${new Date().toISOString().split("T")[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -45,9 +45,9 @@ export default function LibraryPage() {
       const content = event.target?.result as string;
       const res = importJSON(content);
       if (res.ok) {
-        setImportStatus("Imported successfully!");
+        setImportStatus("Saved shows restored.");
       } else {
-        setImportStatus(res.error || "Failed to import file.");
+        setImportStatus(res.error || "Could not open that file.");
       }
       setTimeout(() => setImportStatus(null), 4000);
     };
@@ -55,30 +55,34 @@ export default function LibraryPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 sm:space-y-6 px-3.5 py-4 sm:px-6 sm:py-8">
-      {/* Header with Title and Import/Export Tools */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.08] pb-4">
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-8 sm:py-14">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-white/[0.08] pb-6">
         <div>
-          <h1 className="text-2xl font-black text-white">My Library & Progress</h1>
-          <p className="text-xs text-white/50">
-            Stored locally in your browser. Zero accounts or database required.
+          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#d6b27e]">
+            Watchlist
+          </p>
+          <h1 className="mt-1 font-serif text-3xl font-medium text-white">
+            Saved shows
+          </h1>
+          <p className="mt-1 text-xs text-white/50">
+            Everything you save stays right here in your browser.
           </p>
         </div>
 
-        {/* Export / Import Buttons */}
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={handleExport}
             disabled={items.length === 0}
-            className="flex items-center gap-1.5 rounded-xl bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white/80 transition hover:bg-white/10 disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-xs text-white/80 transition hover:border-[#d6b27e]/60 hover:text-white disabled:opacity-40 cursor-pointer"
           >
             <Download className="size-3.5" />
-            <span>Export Backup</span>
+            <span>Save backup</span>
           </button>
 
-          <label className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white/80 transition hover:bg-white/10">
+          <label className="flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-xs text-white/80 transition hover:border-[#d6b27e]/60 hover:text-white">
             <Upload className="size-3.5" />
-            <span>Import</span>
+            <span>Restore</span>
             <input
               type="file"
               accept=".json"
@@ -87,16 +91,16 @@ export default function LibraryPage() {
             />
           </label>
         </div>
-      </div>
+      </header>
 
       {importStatus && (
-        <div className="rounded-xl bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-300 ring-1 ring-rose-500/30">
+        <div className="rounded-xl bg-[#d6b27e]/15 px-4 py-2.5 text-xs font-medium text-[#d6b27e] ring-1 ring-[#d6b27e]/30">
           {importStatus}
         </div>
       )}
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         {(
           [
             { id: "all", label: `All (${items.length})` },
@@ -106,21 +110,22 @@ export default function LibraryPage() {
             },
             {
               id: "plan_to_watch",
-              label: `Watchlist (${items.filter((i) => i.status === "plan_to_watch").length})`,
+              label: `Want to watch (${items.filter((i) => i.status === "plan_to_watch").length})`,
             },
             {
               id: "completed",
-              label: `Completed (${items.filter((i) => i.status === "completed").length})`,
+              label: `Finished (${items.filter((i) => i.status === "completed").length})`,
             },
           ] as const
         ).map((tab) => (
           <button
             key={tab.id}
+            type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`rounded-full px-4 py-1.5 text-xs font-medium whitespace-nowrap transition cursor-pointer ${
               activeTab === tab.id
-                ? "bg-rose-600 text-white shadow-md shadow-rose-950/40"
-                : "bg-white/[0.04] text-white/60 hover:bg-white/10 hover:text-white ring-1 ring-white/10"
+                ? "bg-[#d6b27e] text-[#19191b]"
+                : "bg-white/[0.04] text-white/65 hover:bg-white/[0.08] hover:text-white ring-1 ring-white/[0.08]"
             }`}
           >
             {tab.label}
@@ -128,82 +133,76 @@ export default function LibraryPage() {
         ))}
       </div>
 
-      {/* Library Grid */}
+      {/* Grid */}
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-4">
           {filtered.map((item) => {
             const itemId = item.id || item.tmdb_id || item.series_id || 0;
             return (
               <div
                 key={itemId}
-                className="group relative flex flex-col overflow-hidden rounded-2xl bg-white/[0.03] ring-1 ring-white/10 transition-all hover:-translate-y-1 hover:ring-rose-500/40"
+                className="group relative overflow-hidden rounded-xl bg-[#222225] ring-1 ring-white/[0.08] transition-all hover:-translate-y-1 hover:ring-[#d6b27e]/45"
               >
                 <Link
                   href={`/series/${itemId}?season=${item.season}&episode=${item.episode}`}
-                  className="relative aspect-[2/3] w-full overflow-hidden bg-slate-900"
+                  className="relative block aspect-[3/4] w-full overflow-hidden bg-[#1e1e21]"
                 >
                   <Image
                     src={item.poster}
                     alt={item.title}
                     fill
-                    className="object-cover transition group-hover:scale-105"
+                    className="object-cover transition duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
-                  <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                    <div className="flex items-center gap-1.5 rounded-lg bg-rose-600/90 px-2 py-1 text-[11px] font-bold text-white shadow">
-                      <Play className="size-3 fill-white" />
+                  <div className="absolute inset-x-0 bottom-0 p-4 text-center">
+                    <div className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-medium text-[#d6b27e] ring-1 ring-white/15 backdrop-blur-md">
+                      <Play className="size-2.5 fill-[#d6b27e]" />
                       <span>
-                        S{item.season} • E{item.episode}
+                        S{item.season} • Ep {item.episode}
                       </span>
                     </div>
+                    <h3 className="line-clamp-1 font-serif text-sm sm:text-base font-medium text-white group-hover:text-[#d6b27e]">
+                      {item.title}
+                    </h3>
+                    {item.timestamp ? (
+                      <p className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-white/50">
+                        Paused at {Math.floor(item.timestamp / 60)}:
+                        {String(item.timestamp % 60).padStart(2, "0")}
+                      </p>
+                    ) : null}
                   </div>
                 </Link>
 
-                {/* Remove button */}
                 <button
+                  type="button"
                   onClick={() => remove(itemId)}
-                  title="Remove from Library"
-                  className="absolute right-2 top-2 rounded-lg bg-black/60 p-1.5 text-white/60 backdrop-blur-md transition hover:bg-rose-600 hover:text-white"
+                  title="Remove"
+                  aria-label={`Remove ${item.title}`}
+                  className="absolute right-2.5 top-2.5 z-10 flex size-8 items-center justify-center rounded-full bg-black/50 text-white/70 backdrop-blur-md ring-1 ring-white/15 transition hover:bg-black/80 hover:text-white cursor-pointer"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
-
-                <div className="p-3">
-                  <Link href={`/series/${itemId}`}>
-                    <h3 className="line-clamp-1 text-xs font-bold text-white group-hover:text-rose-400">
-                      {item.title}
-                    </h3>
-                  </Link>
-                  {item.timestamp ? (
-                    <p className="mt-1 text-[10px] text-white/40">
-                      Bookmark: {Math.floor(item.timestamp / 60)}:
-                      {String(item.timestamp % 60).padStart(2, "0")}
-                    </p>
-                  ) : (
-                    <p className="mt-1 text-[10px] text-white/40">
-                      {item.status.replace(/_/g, " ")}
-                    </p>
-                  )}
-                </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-white/[0.05] text-white/40 ring-1 ring-white/10 mb-3">
-            <Bookmark className="size-6" />
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#222225]/40 py-20 px-4 text-center">
+          <div className="flex size-12 items-center justify-center rounded-full bg-white/[0.05] text-white/40 ring-1 ring-white/10 mb-3">
+            <Bookmark className="size-5" />
           </div>
-          <h2 className="text-base font-bold text-white">Your library is empty</h2>
-          <p className="mt-1 text-xs text-white/50 max-w-sm">
-            Click the bookmark icon on any series or start watching an episode to track your progress here automatically.
+          <h2 className="font-serif text-lg font-medium text-white">
+            Nothing saved yet
+          </h2>
+          <p className="mt-1 text-xs text-white/50 max-w-xs">
+            Tap the bookmark icon on any show to keep track of it here.
           </p>
           <Link
             href="/"
-            className="mt-4 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow hover:bg-rose-500"
+            className="mt-5 rounded-full bg-[#d6b27e] px-5 py-2 text-xs font-medium text-[#19191b] transition hover:bg-[#c89f68]"
           >
-            Explore Series
+            Browse shows
           </Link>
         </div>
       )}

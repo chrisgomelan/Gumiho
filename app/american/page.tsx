@@ -1,30 +1,26 @@
 import type { Metadata } from "next";
 import { fetchWesternPaginated } from "@/lib/series-api";
 import { SeriesGridWithLoadMore } from "@/components/SeriesGridWithLoadMore";
-import { Film } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "American & Western Series | Gumiho",
-  description: "Browse critically acclaimed American series, binge-worthy dramas, sci-fi sagas, and thrillers.",
+  title: "American Shows | Gumiho",
+  description: "Watch popular American dramas, comedies, and thrillers.",
 };
 
 export default async function AmericanSeriesPage() {
-  const { items: initialWestern } = await fetchWesternPaginated(1, 18);
+  const { items: initialWestern } = await fetchWesternPaginated(1, 16);
 
   return (
-    <div className="mx-auto max-w-7xl px-3.5 py-6 sm:px-6 sm:py-10 space-y-6 sm:space-y-8">
-      <header>
-        <div className="flex items-center gap-2 mb-1.5">
-          <Film className="size-5 text-blue-500" />
-          <span className="rounded bg-blue-600/20 px-2 py-0.5 text-xs font-bold text-blue-400">
-            Western Series
-          </span>
-        </div>
-        <h1 className="text-xl sm:text-3xl font-black text-white">
-          American & Western Series
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14 space-y-10">
+      <header className="text-center space-y-2">
+        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#d6b27e]">
+          - &nbsp; American & Western &nbsp; -
+        </p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-white">
+          American Shows
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-white/50 max-w-2xl">
-          Critically acclaimed prestige dramas, sci-fi epics, and award-winning American television series.
+        <p className="text-xs sm:text-sm text-white/55 max-w-md mx-auto">
+          Favorite dramas, comedies, and thrillers.
         </p>
       </header>
 

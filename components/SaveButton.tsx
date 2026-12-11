@@ -28,7 +28,8 @@ export function SaveButton({
     return (
       <button
         disabled
-        className={`flex items-center justify-center rounded-xl bg-white/10 p-2 text-white/50 ${className}`}
+        aria-label="Save show"
+        className={`flex items-center justify-center rounded-full bg-black/40 p-2 text-white/40 ring-1 ring-white/15 ${className}`}
       >
         <Bookmark className="size-4" />
       </button>
@@ -55,12 +56,14 @@ export function SaveButton({
 
   return (
     <button
+      type="button"
       onClick={handleToggle}
-      title={isSaved ? "Remove from Library" : "Save to Watchlist"}
-      className={`flex items-center justify-center rounded-xl transition active:scale-90 ${
+      title={isSaved ? "Remove from Saved" : "Save for later"}
+      aria-label={isSaved ? "Remove from Saved" : "Save for later"}
+      className={`flex items-center justify-center rounded-full transition active:scale-90 cursor-pointer ${
         isSaved
-          ? "bg-rose-600 text-white shadow-lg ring-1 ring-rose-400"
-          : "bg-black/60 text-white/80 hover:bg-black/90 hover:text-white backdrop-blur-md ring-1 ring-white/15"
+          ? "bg-[#d6b27e] text-[#19191b] shadow-lg ring-1 ring-[#d6b27e]"
+          : "bg-black/45 text-white/85 hover:bg-black/75 hover:text-white backdrop-blur-md ring-1 ring-white/20"
       } ${className}`}
     >
       {isSaved ? <Check className="size-4" /> : <Bookmark className="size-4" />}

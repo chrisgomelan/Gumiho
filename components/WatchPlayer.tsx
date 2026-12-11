@@ -9,7 +9,7 @@ import {
   ChevronRight,
   ExternalLink,
   Info,
-  Server,
+  Play,
   Tv,
 } from "lucide-react";
 
@@ -20,12 +20,11 @@ export interface VideoServer {
   getUrl: (id: number, imdbId: string | null | undefined, season: number, episode: number) => string;
 }
 
-// Verified, actively responding and accessible free embed streaming servers
 export const VIDEO_SERVERS: VideoServer[] = [
   {
     id: "vidsrc-pm",
-    name: "VidSrc Stream (HD)",
-    badge: "Fast CDN",
+    name: "Player 1",
+    badge: "HD",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
       return `https://vidsrc.pm/embed/tv/${mediaId}/${s}/${ep}`;
@@ -33,8 +32,8 @@ export const VIDEO_SERVERS: VideoServer[] = [
   },
   {
     id: "multiembed",
-    name: "MultiEmbed Stream",
-    badge: "Multi-Source",
+    name: "Player 2",
+    badge: "Backup",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
       return `https://multiembed.mov/?video_id=${mediaId}&s=${s}&e=${ep}`;
@@ -42,8 +41,8 @@ export const VIDEO_SERVERS: VideoServer[] = [
   },
   {
     id: "vidsrc-sh",
-    name: "VidSrc Alternative",
-    badge: "Sub & Dub",
+    name: "Player 3",
+    badge: "Subtitles",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
       return `https://vidsrc.sh/embed/tv?imdb=${mediaId}&season=${s}&episode=${ep}`;
@@ -51,8 +50,8 @@ export const VIDEO_SERVERS: VideoServer[] = [
   },
   {
     id: "autoembed-me",
-    name: "AutoEmbed Stream",
-    badge: "Active",
+    name: "Player 4",
+    badge: "Backup",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
       return `https://autoembed.me/tv/imdb/${mediaId}-${s}-${ep}`;
@@ -60,7 +59,7 @@ export const VIDEO_SERVERS: VideoServer[] = [
   },
   {
     id: "twoembed",
-    name: "2Embed Player",
+    name: "Player 5",
     badge: "Backup",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
@@ -69,8 +68,8 @@ export const VIDEO_SERVERS: VideoServer[] = [
   },
   {
     id: "smashystream",
-    name: "Smashy Player",
-    badge: "Multi-Source",
+    name: "Player 6",
+    badge: "Backup",
     getUrl: (id, imdbId, s, ep) => {
       const mediaId = imdbId || id;
       return `https://player.smashystream.com/tv/${mediaId}/${s}/${ep}`;
@@ -113,7 +112,6 @@ export function WatchPlayer({
   const [selectedEpisode, setSelectedEpisode] = useState(initialEpisode);
   const [serverDropdownOpen, setServerDropdownOpen] = useState(false);
 
-  // Guard top window against rogue redirects/hijacking attempts from third-party embeds
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
@@ -123,18 +121,14 @@ export function WatchPlayer({
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, []);
 
-  // Time bookmark input states
   const [minutesInput, setMinutesInput] = useState("");
   const [secondsInput, setSecondsInput] = useState("");
   const [savedTime, setSavedTime] = useState(0);
-
-  // Quick jump form
   const [jumpInput, setJumpInput] = useState("");
 
   const currentSeasonMeta = seasons.find((s) => s.season_number === selectedSeason);
   const totalEpisodesInSeason = currentSeasonMeta?.episode_count || 12;
 
-  // Restore savepoint on load
   useEffect(() => {
     if (!ready) return;
     const sp = get(series_id);
@@ -151,7 +145,6 @@ export function WatchPlayer({
     }
   }, [ready, series_id, get]);
 
-  // Update savepoint whenever episode or season changes
   const handleSelectEpisode = (ep: number, season = selectedSeason) => {
     setSelectedEpisode(ep);
     setSelectedSeason(season);
@@ -198,74 +191,70 @@ export function WatchPlayer({
 
   return (
     <div className="flex flex-col gap-3.5 sm:gap-4">
-      {/* Top Controls: Server Selector & Quick Info */}
+      {/* Top Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {/* Server Selector Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => setServerDropdownOpen((prev) => !prev)}
-              className="flex h-10 sm:h-9 items-center gap-2 rounded-xl bg-white/[0.08] px-3 text-xs font-semibold text-white shadow-sm ring-1 ring-white/10 transition hover:bg-white/[0.12] active:scale-95"
-            >
-              <Server className="size-3.5 text-rose-400 shrink-0" />
-              <span className="truncate max-w-[130px] sm:max-w-none">{activeServer.name}</span>
-              <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
-                {activeServer.badge}
-              </span>
-              <ChevronDown className="size-3.5 opacity-60 shrink-0" />
-            </button>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setServerDropdownOpen((prev) => !prev)}
+            className="flex h-9 items-center gap-2 rounded-full bg-white/[0.06] px-3.5 text-xs font-medium text-white ring-1 ring-white/10 transition hover:bg-white/[0.1] cursor-pointer"
+          >
+            <Play className="size-3 fill-[#d6b27e] text-[#d6b27e] shrink-0" />
+            <span>{activeServer.name}</span>
+            <span className="rounded-full bg-[#d6b27e]/15 px-2 py-0.5 text-[10px] text-[#d6b27e]">
+              {activeServer.badge}
+            </span>
+            <ChevronDown className="size-3.5 opacity-60 shrink-0" />
+          </button>
 
-            {serverDropdownOpen && (
-              <div
-                className="absolute left-0 top-full z-50 mt-1.5 w-72 max-w-[calc(100vw-32px)] rounded-xl bg-slate-900/95 p-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-white/15"
-                onMouseLeave={() => setServerDropdownOpen(false)}
-              >
-                <div className="px-2.5 py-1.5 text-[11px] font-semibold text-white/50">
-                  Select Video Stream Server
-                </div>
-                <div className="flex flex-col gap-1 max-h-64 overflow-y-auto">
-                  {VIDEO_SERVERS.map((srv) => {
-                    const isCurrent = srv.id === activeServer.id;
-                    return (
-                      <button
-                        key={srv.id}
-                        onClick={() => {
-                          setActiveServer(srv);
-                          setServerDropdownOpen(false);
-                        }}
-                        className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition active:scale-95 ${
-                          isCurrent
-                            ? "bg-rose-600/30 text-rose-300 font-semibold ring-1 ring-rose-500/40"
-                            : "text-white/80 hover:bg-white/10"
-                        }`}
-                      >
-                        <span className="truncate">{srv.name}</span>
-                        <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/60 ml-1.5">
-                          {srv.badge}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+          {serverDropdownOpen && (
+            <div
+              className="absolute left-0 top-full z-50 mt-1.5 w-60 rounded-2xl bg-[#222225]/98 p-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-white/12"
+              onMouseLeave={() => setServerDropdownOpen(false)}
+            >
+              <div className="px-3 py-1.5 text-[11px] font-medium text-white/45">
+                Choose a player
               </div>
-            )}
-          </div>
+              <div className="flex flex-col gap-0.5 max-h-64 overflow-y-auto">
+                {VIDEO_SERVERS.map((srv) => {
+                  const isCurrent = srv.id === activeServer.id;
+                  return (
+                    <button
+                      key={srv.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveServer(srv);
+                        setServerDropdownOpen(false);
+                      }}
+                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition cursor-pointer ${
+                        isCurrent
+                          ? "bg-[#d6b27e]/20 text-[#d6b27e] font-medium"
+                          : "text-white/80 hover:bg-white/[0.07]"
+                      }`}
+                    >
+                      <span>{srv.name}</span>
+                      <span className="text-[10px] text-white/45">{srv.badge}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* External Link */}
         <a
           href={playerUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-10 sm:h-9 items-center gap-1.5 rounded-xl bg-white/[0.06] px-3 text-xs font-medium text-white/70 transition hover:bg-white/[0.1] hover:text-white active:scale-95 shrink-0"
+          className="flex h-9 items-center gap-1.5 rounded-full bg-white/[0.05] px-3.5 text-xs text-white/75 ring-1 ring-white/10 transition hover:bg-white/[0.1] hover:text-white shrink-0"
         >
-          <span>Open in Tab</span>
+          <span>Open in new tab</span>
           <ExternalLink className="size-3.5" />
         </a>
       </div>
 
-      {/* Responsive Video Player Iframe (Unsandboxed to allow full stream playback) */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl sm:rounded-2xl bg-black shadow-2xl ring-1 ring-white/10">
+      {/* Video Player */}
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-white/10">
         <iframe
           key={`${activeServer.id}-s${selectedSeason}-e${selectedEpisode}`}
           src={playerUrl}
@@ -276,50 +265,52 @@ export function WatchPlayer({
         />
       </div>
 
-      {/* Mobile-friendly Quick Prev / Next Episode Bar */}
-      <div className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.04] p-2 ring-1 ring-white/10 sm:p-2.5">
+      {/* Prev / Next Episode Bar */}
+      <div className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.03] p-2 ring-1 ring-white/[0.08]">
         <button
+          type="button"
           onClick={() => handleSelectEpisode(selectedEpisode - 1)}
           disabled={selectedEpisode <= 1}
           aria-label="Previous episode"
-          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/10 px-3 text-xs font-bold text-white transition hover:bg-white/20 active:scale-95 disabled:pointer-events-none disabled:opacity-30 sm:flex-initial sm:px-4"
+          className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/[0.07] px-3 text-xs font-medium text-white transition hover:bg-white/[0.12] disabled:pointer-events-none disabled:opacity-30 sm:flex-initial sm:px-4 cursor-pointer"
         >
           <ChevronLeft className="size-4" />
-          <span>Prev Ep</span>
+          <span>Previous</span>
         </button>
 
-        <div className="text-center text-xs font-medium text-white/80 px-1">
-          <span className="font-bold text-white">
-            S{selectedSeason} • Ep {selectedEpisode}
+        <div className="text-center text-xs text-white/75 px-2">
+          <span className="font-medium text-white">
+            Season {selectedSeason} • Episode {selectedEpisode}
           </span>
           <span className="text-white/40"> / {totalEpisodesInSeason}</span>
         </div>
 
         <button
+          type="button"
           onClick={() => handleSelectEpisode(selectedEpisode + 1)}
           disabled={selectedEpisode >= totalEpisodesInSeason}
           aria-label="Next episode"
-          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white transition hover:bg-rose-500 active:scale-95 disabled:pointer-events-none disabled:opacity-30 sm:flex-initial sm:px-4"
+          className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#d6b27e] px-3 text-xs font-medium text-[#19191b] transition hover:bg-[#c89f68] disabled:pointer-events-none disabled:opacity-30 sm:flex-initial sm:px-4 cursor-pointer"
         >
-          <span>Next Ep</span>
+          <span>Next</span>
           <ChevronRight className="size-4" />
         </button>
       </div>
 
-      {/* Streaming & Ad-Free Tips */}
-      <div className="flex items-start gap-2 rounded-xl bg-slate-900/90 px-3.5 py-2.5 text-[11px] text-white/70 ring-1 ring-white/10">
-        <Info className="size-3.5 shrink-0 text-rose-400 mt-0.5" />
+      {/* Friendly Tip */}
+      <div className="flex items-start gap-2.5 rounded-xl bg-white/[0.03] px-3.5 py-2.5 text-xs text-white/60 ring-1 ring-white/[0.07]">
+        <Info className="size-3.5 shrink-0 text-[#d6b27e] mt-0.5" />
         <span>
-          <strong>Ad-Free Streaming Tip:</strong> Embed servers enforce scripts and reject HTML sandboxing to display ads. For a 100% ad- and popup-free experience, use <strong>Brave Browser</strong> or the <strong>uBlock Origin</strong> extension. If a server buffers, switch servers above or tap <strong>Open in Tab</strong>.
+          If a video doesn&apos;t start or loads slowly, try switching to another player above or opening it in a new tab.
         </span>
       </div>
 
-      {/* Timestamp / Bookmarking Bar (Mobile Adaptive) */}
-      <div className="flex flex-col gap-3 rounded-xl bg-white/[0.04] p-3 ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
+      {/* Save Where You Left Off */}
+      <div className="flex flex-col gap-3 rounded-xl bg-white/[0.03] p-3.5 ring-1 ring-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-white/70">
-            <Bookmark className="size-3.5 text-rose-400" />
-            <span>Bookmark:</span>
+          <div className="flex items-center gap-1.5 text-xs text-white/70">
+            <Bookmark className="size-3.5 text-[#d6b27e]" />
+            <span>Where you left off:</span>
           </div>
 
           <div className="flex items-center gap-1">
@@ -331,9 +322,9 @@ export function WatchPlayer({
               placeholder="Min"
               value={minutesInput}
               onChange={(e) => setMinutesInput(e.target.value)}
-              className="h-9 sm:h-8 w-14 rounded-lg bg-white/10 px-2 text-center text-xs text-white focus:outline-none focus:ring-1 focus:ring-rose-400"
+              className="h-8 w-14 rounded-lg bg-white/[0.06] px-2 text-center text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#d6b27e]"
             />
-            <span className="text-white/40 font-bold">:</span>
+            <span className="text-white/40">:</span>
             <input
               type="number"
               inputMode="numeric"
@@ -343,33 +334,34 @@ export function WatchPlayer({
               placeholder="Sec"
               value={secondsInput}
               onChange={(e) => setSecondsInput(e.target.value)}
-              className="h-9 sm:h-8 w-14 rounded-lg bg-white/10 px-2 text-center text-xs text-white focus:outline-none focus:ring-1 focus:ring-rose-400"
+              className="h-8 w-14 rounded-lg bg-white/[0.06] px-2 text-center text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#d6b27e]"
             />
           </div>
 
           <button
+            type="button"
             onClick={handleSaveTimestamp}
-            className="h-9 sm:h-8 flex-1 sm:flex-initial rounded-lg bg-rose-600 px-3.5 text-xs font-semibold text-white shadow transition hover:bg-rose-500 active:scale-95"
+            className="h-8 rounded-full bg-white/10 px-3.5 text-xs font-medium text-white transition hover:bg-[#d6b27e] hover:text-[#19191b] cursor-pointer"
           >
-            Save Checkpoint
+            Save time
           </button>
         </div>
 
         {savedTime > 0 && (
           <div className="flex items-center gap-2 text-xs text-white/60">
-            <span>Last bookmark:</span>
-            <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 font-bold text-emerald-400 ring-1 ring-emerald-500/30">
+            <span>Saved at</span>
+            <span className="rounded-full bg-[#d6b27e]/15 px-2.5 py-0.5 font-medium text-[#d6b27e]">
               {formatTime(savedTime)}
             </span>
           </div>
         )}
       </div>
 
-      {/* Season Tabs Selector */}
+      {/* Season Selector */}
       {seasons.length > 1 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
-          <div className="flex items-center gap-1 text-xs font-bold text-white/60 pr-1.5 shrink-0">
-            <Tv className="size-3.5 text-rose-400" />
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <div className="flex items-center gap-1.5 text-xs text-white/55 pr-2 shrink-0">
+            <Tv className="size-3.5 text-[#d6b27e]" />
             <span>Seasons:</span>
           </div>
           {seasons.map((s) => {
@@ -377,28 +369,29 @@ export function WatchPlayer({
             return (
               <button
                 key={s.season_number}
+                type="button"
                 onClick={() => {
                   setSelectedSeason(s.season_number);
                   setSelectedEpisode(1);
                   handleSelectEpisode(1, s.season_number);
                 }}
-                className={`h-8 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-all active:scale-95 ${
+                className={`h-8 rounded-full px-3.5 text-xs whitespace-nowrap transition cursor-pointer ${
                   isSelected
-                    ? "bg-rose-600 text-white shadow-md ring-1 ring-rose-400"
-                    : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+                    ? "bg-[#d6b27e] text-[#19191b] font-medium"
+                    : "bg-white/[0.05] text-white/65 hover:bg-white/[0.1] hover:text-white"
                 }`}
               >
-                {s.name || `Season ${s.season_number}`} ({s.episode_count} eps)
+                {s.name || `Season ${s.season_number}`}
               </button>
             );
           })}
         </div>
       )}
 
-      {/* Episode Selection Grid */}
+      {/* Episode Grid */}
       <div className="space-y-2.5 pt-1">
-        <div className="flex items-center justify-between text-xs font-semibold text-white/70">
-          <span>Episodes (Season {selectedSeason})</span>
+        <div className="flex items-center justify-between text-xs text-white/65">
+          <span>Episodes</span>
 
           {totalEpisodesInSeason > 12 && (
             <form onSubmit={handleJumpToEpisode} className="flex items-center gap-1.5">
@@ -408,14 +401,14 @@ export function WatchPlayer({
                 pattern="[0-9]*"
                 min={1}
                 max={totalEpisodesInSeason}
-                placeholder="Ep #"
+                placeholder="Ep"
                 value={jumpInput}
                 onChange={(e) => setJumpInput(e.target.value)}
-                className="h-8 w-16 rounded-lg bg-white/10 px-2 text-center text-xs text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-rose-400"
+                className="h-8 w-16 rounded-lg bg-white/[0.06] px-2 text-center text-xs text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-[#d6b27e]"
               />
               <button
                 type="submit"
-                className="h-8 rounded-lg bg-white/10 px-2.5 text-[11px] font-medium text-white hover:bg-white/20 active:scale-95 transition"
+                className="h-8 rounded-lg bg-white/[0.08] px-3 text-xs text-white hover:bg-white/[0.15] transition cursor-pointer"
               >
                 Go
               </button>
@@ -423,18 +416,18 @@ export function WatchPlayer({
           )}
         </div>
 
-        {/* Responsive grid: 5 columns on phones, scaling up to 12 on large screens */}
         <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 max-h-56 overflow-y-auto pr-1">
           {Array.from({ length: totalEpisodesInSeason }, (_, idx) => idx + 1).map((epNum) => {
             const isActive = epNum === selectedEpisode;
             return (
               <button
                 key={epNum}
+                type="button"
                 onClick={() => handleSelectEpisode(epNum)}
-                className={`flex h-10 items-center justify-center rounded-xl text-xs font-bold transition-all active:scale-95 ${
+                className={`flex h-9 items-center justify-center rounded-lg text-xs font-medium transition cursor-pointer ${
                   isActive
-                    ? "bg-rose-600 text-white shadow-lg ring-2 ring-rose-400/90 scale-105"
-                    : "bg-white/5 text-white/70 hover:bg-white/15 ring-1 ring-white/10"
+                    ? "bg-[#d6b27e] text-[#19191b]"
+                    : "bg-white/[0.05] text-white/70 hover:bg-white/[0.12] ring-1 ring-white/[0.06]"
                 }`}
               >
                 {epNum}

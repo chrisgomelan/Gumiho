@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-playfair",
+});
 
 export const metadata: Metadata = {
-  title: "Gumiho — Stream American Series & Korean Dramas",
+  title: "Gumiho — Watch K-Dramas & Shows",
   description:
-    "Free streaming dashboard for American series, K-Dramas, and global shows with multi-server playback and local-first progress tracking.",
+    "A calm, easy place to find and watch Korean dramas and American shows.",
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -25,15 +34,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="flex min-h-screen flex-col bg-[#0b0c14] text-[#f1f1f8] font-sans antialiased">
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+      <body className="flex min-h-screen flex-col bg-[#19191b] text-[#f5f4f0] font-sans antialiased selection:bg-[#d6b27e]/30 selection:text-white">
         <Navbar />
         <main className="flex-1">{children}</main>
         <ScrollToTop />
-        <footer className="mt-16 border-t border-white/[0.08] py-8 text-center text-xs text-white/40">
-          <p>© {new Date().getFullYear()} Gumiho. Built for American series & K-Dramas.</p>
-          <p className="mt-1 text-[11px] text-white/30">
-            Series metadata provided via free public APIs. Gumiho does not host any media files.
+        <footer className="mt-20 border-t border-white/[0.07] py-10 text-center text-xs text-white/45">
+          <p className="font-serif text-sm text-white/70">Gumiho</p>
+          <p className="mt-1.5 text-[11px] text-white/35">
+            © {new Date().getFullYear()} Gumiho • Show details come from public TV guides.
           </p>
         </footer>
       </body>
