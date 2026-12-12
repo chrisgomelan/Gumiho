@@ -8,11 +8,7 @@ export function ScrollToTop() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 320) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      setIsVisible(window.scrollY > 320);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -34,10 +30,10 @@ export function ScrollToTop() {
     <button
       type="button"
       onClick={scrollToTop}
-      aria-label="Scroll to top of page"
-      className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 flex size-10 sm:size-11 items-center justify-center rounded-full bg-rose-600/90 text-white shadow-xl shadow-rose-950/60 ring-1 ring-white/20 backdrop-blur-md transition-all hover:bg-rose-500 hover:scale-105 active:scale-95"
+      aria-label="Back to top"
+      className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 flex size-10 items-center justify-center rounded-full border border-white/15 bg-[#222225]/90 text-white/85 shadow-xl backdrop-blur-md transition-all hover:border-[#d6b27e]/60 hover:text-[#d6b27e] active:scale-95"
     >
-      <ArrowUp className="size-4 sm:size-5" />
+      <ArrowUp className="size-4" />
     </button>
   );
 }

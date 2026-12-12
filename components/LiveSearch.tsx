@@ -31,7 +31,6 @@ export default function LiveSearch({
   const cacheRef = useRef<Map<string, SeriesBase[]>>(new Map());
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Close dropdown on clicks outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -45,7 +44,6 @@ export default function LiveSearch({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Debounced AJAX live search
   useEffect(() => {
     const trimmed = query.trim();
 
@@ -57,7 +55,6 @@ export default function LiveSearch({
       return;
     }
 
-    // Check in-memory cache
     const cached = cacheRef.current.get(trimmed.toLowerCase());
     if (cached) {
       setResults(cached);
@@ -132,11 +129,11 @@ export default function LiveSearch({
   return (
     <div
       ref={containerRef}
-      className={`relative ${isMobile ? "w-full" : "w-48 md:w-56 lg:w-64"}`}
+      className={`relative ${isMobile ? "w-full" : "w-44 lg:w-52"}`}
     >
       <form onSubmit={handleSubmit} className="relative flex items-center">
         <label htmlFor={`live-search-${variant}`} className="sr-only">
-          Search series
+          Search shows
         </label>
         <div className="relative w-full">
           <input
@@ -157,47 +154,46 @@ export default function LiveSearch({
                 setIsOpen(false);
               }
             }}
-            placeholder="Search series or K-drama..."
+            placeholder="Search a show..."
             autoComplete="off"
-            className={`w-full rounded-xl bg-white/10 text-xs text-white placeholder-white/40 ring-1 ring-white/15 focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all ${
+            className={`w-full rounded-full bg-white/[0.08] text-xs text-white placeholder-white/45 ring-1 ring-white/15 focus:bg-white/[0.12] focus:outline-none focus:ring-1 focus:ring-[#d6b27e] transition-all ${
               isMobile
-                ? "h-10 pl-3.5 pr-10 text-sm"
-                : "h-9 pl-3.5 pr-8 focus:w-64 lg:focus:w-72"
+                ? "h-10 pl-4 pr-10 text-sm"
+                : "h-8 pl-3.5 pr-8"
             }`}
           />
 
-          {/* Right indicator: spinner, clear button, or search icon */}
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
             {isLoading ? (
-              <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-rose-500 border-t-transparent" />
+              <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#d6b27e] border-t-transparent" />
             ) : query.length > 0 ? (
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-white/40 hover:text-white transition"
-                aria-label="Clear search input"
+                className="text-white/45 hover:text-white transition"
+                aria-label="Clear search"
               >
-                <X className="size-3" />
+                <X className="size-3.5" />
               </button>
             ) : (
-              <Search className="size-3.5 text-white/30 pointer-events-none" />
+              <Search className="size-3.5 text-white/40 pointer-events-none" />
             )}
           </div>
         </div>
       </form>
 
-      {/* AJAX Live Results Dropdown */}
+      {/* Search Results Dropdown */}
       {isOpen && query.trim().length >= 2 && (
         <div
           role="listbox"
-          className={`absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-2xl bg-[#111222]/95 backdrop-blur-xl ring-1 ring-white/15 shadow-2xl shadow-black/80 ${
-            isMobile ? "w-full" : "min-w-[320px] max-w-[380px]"
+          className={`absolute right-0 z-50 mt-2 overflow-hidden rounded-2xl bg-[#222225]/98 backdrop-blur-xl ring-1 ring-white/12 shadow-2xl shadow-black/80 ${
+            isMobile ? "left-0 w-full" : "w-80"
           }`}
         >
           {results.length > 0 ? (
-            <div className="max-h-80 overflow-y-auto divide-y divide-white/5 py-1 scrollbar-thin">
-              <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white/40">
-                Live Matches
+            <div className="max-h-80 overflow-y-auto divide-y divide-white/[0.06] py-1">
+              <div className="px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-widest text-white/40">
+                Matches
               </div>
               {results.map((series) => {
                 const isKorean =
@@ -209,10 +205,9 @@ export default function LiveSearch({
                     key={series.id}
                     type="button"
                     onClick={() => handleSelectSeries(series.id)}
-                    className="flex w-full items-center gap-3 px-3.5 py-2 text-left transition hover:bg-white/10 active:bg-rose-600/20"
+                    className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition hover:bg-white/[0.07]"
                   >
-                    {/* Thumbnail Poster */}
-                    <div className="relative h-12 w-9 flex-shrink-0 overflow-hidden rounded-md bg-white/5 ring-1 ring-white/10">
+                    <div className="relative h-12 w-9 flex-shrink-0 overflow-hidden rounded-md bg-[#2a2a2e] ring-1 ring-white/10">
                       {series.poster_path ? (
                         <Image
                           src={getImageUrl(series.poster_path)}
@@ -224,14 +219,13 @@ export default function LiveSearch({
                       ) : null}
                     </div>
 
-                    {/* Metadata */}
                     <div className="flex-1 min-w-0">
-                      <h4 className="truncate text-xs font-semibold text-white">
+                      <h4 className="truncate text-xs font-medium text-white">
                         {series.name}
                       </h4>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-white/50">
-                        <span className={`font-semibold ${isKorean ? "text-rose-400" : "text-blue-400"}`}>
-                          {isKorean ? "K-Drama" : "Series"}
+                        <span className="text-[#d6b27e]">
+                          {isKorean ? "K-Drama" : "Show"}
                         </span>
                         {series.first_air_date && (
                           <span>• {new Date(series.first_air_date).getFullYear()}</span>
@@ -239,10 +233,9 @@ export default function LiveSearch({
                       </div>
                     </div>
 
-                    {/* Score */}
                     {series.vote_average > 0 && (
-                      <div className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-300 ring-1 ring-amber-500/20 shrink-0">
-                        <Star className="size-2.5 text-amber-400 fill-amber-400" />
+                      <div className="flex items-center gap-1 text-[11px] text-[#d6b27e] shrink-0">
+                        <Star className="size-2.5 fill-[#d6b27e] text-[#d6b27e]" />
                         <span>{series.vote_average.toFixed(1)}</span>
                       </div>
                     )}
@@ -250,30 +243,29 @@ export default function LiveSearch({
                 );
               })}
 
-              {/* View all results link */}
               <Link
                 href={`/search?q=${encodeURIComponent(query.trim())}`}
                 onClick={() => {
                   setIsOpen(false);
                   onSelect?.();
                 }}
-                className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition"
+                className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#d6b27e] hover:bg-white/[0.05] transition"
               >
-                <span>View all results for &quot;{query}&quot;</span>
+                <span>See all results</span>
                 <ChevronRight className="size-3.5" />
               </Link>
             </div>
           ) : hasSearched && !isLoading ? (
             <div className="px-4 py-6 text-center">
-              <p className="text-xs font-medium text-white/60">
-                No series found for &quot;{query}&quot;
+              <p className="text-xs text-white/60">
+                Nothing found for &ldquo;{query}&rdquo;
               </p>
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="mt-2 text-xs font-semibold text-rose-400 hover:underline"
+                className="mt-2 text-xs font-medium text-[#d6b27e] hover:underline"
               >
-                Press Enter to search anyway
+                Press Enter to search
               </button>
             </div>
           ) : null}

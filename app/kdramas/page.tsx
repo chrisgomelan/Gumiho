@@ -1,30 +1,26 @@
 import type { Metadata } from "next";
 import { fetchKDramasPaginated } from "@/lib/series-api";
 import { SeriesGridWithLoadMore } from "@/components/SeriesGridWithLoadMore";
-import { Tv } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Korean Dramas (K-Dramas) | Gumiho",
-  description: "Browse the best Korean drama series, from romantic comedies to supernatural thrillers.",
+  title: "K-Dramas | Gumiho",
+  description: "Watch popular Korean dramas — romance, mystery, comedy, and more.",
 };
 
 export default async function KDramasPage() {
-  const { items: initialKDramas } = await fetchKDramasPaginated(1, 18);
+  const { items: initialKDramas } = await fetchKDramasPaginated(1, 16);
 
   return (
-    <div className="mx-auto max-w-7xl px-3.5 py-6 sm:px-6 sm:py-10 space-y-6 sm:space-y-8">
-      <header>
-        <div className="flex items-center gap-2 mb-1.5">
-          <Tv className="size-5 text-rose-500" />
-          <span className="rounded bg-rose-600/20 px-2 py-0.5 text-xs font-bold text-rose-400">
-            South Korea
-          </span>
-        </div>
-        <h1 className="text-xl sm:text-3xl font-black text-white">
-          Korean Dramas (K-Dramas)
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14 space-y-10">
+      <header className="text-center space-y-2">
+        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#d6b27e]">
+          - &nbsp; South Korea &nbsp; -
+        </p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-white">
+          Korean Dramas
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-white/50 max-w-2xl">
-          The ultimate collection of popular, binge-worthy Korean series spanning romance, mystery, fantasy, and revenge sagas.
+        <p className="text-xs sm:text-sm text-white/55 max-w-md mx-auto">
+          Warm romances, mysteries, and stories to get lost in.
         </p>
       </header>
 

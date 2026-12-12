@@ -5,49 +5,46 @@ import { SeriesCard } from "./SeriesCard";
 
 interface HomeSectionProps {
   title: string;
-  subtitle?: string;
+  eyebrow?: string;
   viewAllHref?: string;
   items: SeriesBase[];
-  icon?: React.ReactNode;
 }
 
 export function HomeSection({
   title,
-  subtitle,
+  eyebrow,
   viewAllHref,
   items,
-  icon,
 }: HomeSectionProps) {
   if (!items || items.length === 0) return null;
 
   return (
-    <section className="space-y-3.5">
-      <div className="flex items-end justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            {icon && <span className="text-rose-400">{icon}</span>}
-            <h2 className="text-lg font-black tracking-tight text-white sm:text-xl">
-              {title}
-            </h2>
-          </div>
-          {subtitle && (
-            <p className="text-xs text-white/50 mt-0.5">{subtitle}</p>
+    <section className="space-y-7 sm:space-y-8">
+      <div className="relative flex items-center justify-center">
+        <div className="text-center px-10">
+          {eyebrow && (
+            <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.24em] text-white/45">
+              {eyebrow}
+            </p>
           )}
+          <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium tracking-tight text-white">
+            {title}
+          </h2>
         </div>
 
         {viewAllHref && (
           <Link
             href={viewAllHref}
-            className="group flex items-center gap-1 text-xs font-semibold text-rose-400 transition hover:text-rose-300"
+            aria-label={`See all ${title}`}
+            className="absolute right-0 flex size-9 sm:size-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-white/75 transition hover:border-[#d6b27e]/60 hover:text-[#d6b27e]"
           >
-            <span>View All</span>
-            <ChevronRight className="size-3.5 transition group-hover:translate-x-0.5" />
+            <ChevronRight className="size-4" />
           </Link>
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {items.slice(0, 6).map((series, idx) => (
+      <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-4">
+        {items.slice(0, 4).map((series, idx) => (
           <SeriesCard key={series.id} series={series} priority={idx < 2} />
         ))}
       </div>
